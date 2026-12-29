@@ -1,3 +1,4 @@
+import { startBridge } from '@/lib/bridge'
 import { findClips } from '@/lib/clips'
 import { ClipUnavailable, loadClipBase64, resolveFilehash } from '@/lib/voice-media'
 import * as store from '@/lib/transcript-store'
@@ -223,6 +224,8 @@ export default defineContentScript({
   runAt: 'document_idle',
   main() {
     injectStyles()
+    // Stored transcripts, for other code on the page that asks: see `lib/bridge.ts`.
+    startBridge()
     scan()
 
     // The thread is virtualised and messages arrive over the socket, so clips

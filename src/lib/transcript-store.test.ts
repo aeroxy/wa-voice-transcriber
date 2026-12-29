@@ -22,8 +22,11 @@ function fakeStorage(seed: Record<string, unknown> = {}) {
   return {
     data,
     local: {
-      get: async (key: string | null) =>
-        key === null ? { ...data } : key in data ? { [key]: data[key] } : {},
+      get: async (key: string | string[] | null) => {
+        if (key === null) return { ...data }
+        const keys = Array.isArray(key) ? key : [key]
+        return Object.fromEntries(keys.filter((k) => k in data).map((k) => [k, data[k]]))
+      },
       set: async (items: Record<string, unknown>) => void Object.assign(data, items),
       remove: async (keys: string[]) => void keys.forEach((k) => delete data[k]),
     },
@@ -65,6 +68,18 @@ describe('transcript cache', () => {
 
   test('returns null for a message never transcribed', async () => {
     expect(await store.get('ACNOPESUCHMESSAGE', AUDIO)).toBeNull()
+  })
+
+  test('getMany returns each transcript made from the audio named, and only those', async () => {
+    await store.set('A1', AUDIO, 'one')
+    await store.set('A2', OTHER_AUDIO, 'made from other audio')
+    expect(
+      await store.getMany([
+        { id: 'A1', filehash: AUDIO },
+        { id: 'A2', filehash: AUDIO },
+        { id: 'NEVER', filehash: AUDIO },
+      ]),
+    ).toEqual({ A1: 'one' })
   })
 })
 

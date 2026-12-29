@@ -103,6 +103,7 @@ cached, and a two-press **Clear all transcripts**.
 | `src/lib/voice-media.ts` | Message id → decrypted clip, out of WhatsApp's own cache |
 | `src/lib/clips.ts` | Voice-clip discovery in WhatsApp's markup |
 | `src/lib/transcript-store.ts` | Caches transcripts so scrolling doesn't lose them |
+| `src/lib/bridge.ts` | Hands stored transcripts to other code on the page that asks |
 | `src/entrypoints/background.ts` | The one cross-origin POST the page may not make |
 | `src/lib/quillbot.ts` | Bytes → text |
 
@@ -119,6 +120,15 @@ sign into — Transcribe links appear under every voice message on
 
 For development, `bun run dev` launches a browser with the extension loaded.
 That browser has its own profile, so it needs WhatsApp linked once by QR.
+
+## Other extensions
+
+Stored transcripts can be read by other code on `web.whatsapp.com`, which is how
+Date Bro's WhatsApp import puts a voice note's words in its transcript. The
+content script marks `<html>` with `data-wavt-bridge` and answers a
+`postMessage` asking for `{ id, filehash }` pairs with the transcripts it holds
+for exactly that audio. It is read-only: nothing asked this way is sent to
+QuillBot. See `src/lib/bridge.ts` for the message shapes.
 
 ## The trade-off
 

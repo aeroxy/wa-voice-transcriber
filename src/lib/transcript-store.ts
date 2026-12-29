@@ -65,6 +65,23 @@ export async function get(messageId: string, filehash: string): Promise<string |
   return entry.text
 }
 
+/**
+ * `get` for many messages in one storage read, keyed by message id. Holds the
+ * same line: an entry made from other audio than the one named is left out.
+ */
+export async function getMany(
+  items: { id: string; filehash: string }[],
+): Promise<Record<string, string>> {
+  if (!items.length) return {}
+  const stored = await chrome.storage.local.get(items.map((i) => keyFor(i.id)))
+  const texts: Record<string, string> = {}
+  for (const { id, filehash } of items) {
+    const entry = stored[keyFor(id)] as Entry | undefined
+    if (entry && entry.filehash === filehash) texts[id] = entry.text
+  }
+  return texts
+}
+
 export async function set(messageId: string, filehash: string, text: string): Promise<void> {
   await chrome.storage.local.set({
     [keyFor(messageId)]: { text, at: Date.now(), filehash } satisfies Entry,
