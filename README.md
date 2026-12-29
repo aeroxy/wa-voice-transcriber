@@ -13,6 +13,9 @@
   <em>No account, no API key, nothing to sign into.</em>
 </p>
 
+> [!IMPORTANT]
+> **Moved to [Social Voice Transcriber](https://github.com/aeroxy/social-voice-transcriber)**, which covers WhatsApp, Instagram and RED (小红书) in one extension. This repository is archived and no longer maintained.
+
 ## Why
 
 Voice notes are tedious to sit through, and WhatsApp Web gives you no way out of
